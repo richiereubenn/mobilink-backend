@@ -37,11 +37,10 @@
 |---|---|---|---|
 | `id` | BigAutoField | Primary Key | ID Unik User |
 | `email` | EmailField | Unique, Required | Email utama (digunakan untuk login) |
-| `full_name` | CharField(150) | Required | Nama Lengkap Pengguna |
+| `username` | CharField(150) | Unique, Required | Username untuk identifikasi akun |
 | `role` | CharField(10) | Choices: `ADMIN`, `RENTER` | Hak akses pengguna. **Sumber kebenaran tunggal untuk permission.** `is_staff` di-sync otomatis via `save()` — `True` jika `role=ADMIN`. |
 | `is_active` | BooleanField | Default: True | Keaktifan akun |
 | `is_staff` | BooleanField | Auto-synced dari `role` | Akses Django admin portal. **Jangan set manual** — selalu ikut `role`. |
-| `date_joined` | DateTimeField | Auto Now Add | Waktu pendaftaran |
 
 ---
 
@@ -52,7 +51,8 @@
 | Field Name | Data Type | Attributes | Deskripsi |
 |---|---|---|---|
 | `id` | BigAutoField | Primary Key | ID Profil |
-| `user` | OneToOneField(User)| CASCADE, Related: `profile` | Relasi ke model User |
+| `user` | OneToOneField(User) | CASCADE, Related: `profile` | Relasi ke model User. *(DB column otomatis: `user_id`)* |
+| `full_name` | CharField(150) | Required | Nama lengkap penyewa |
 | `phone_number` | CharField(20) | Blankable | Nomor Telepon / WhatsApp |
 | `nik` | CharField(20) | Blankable | Nomor Induk Kependudukan (KTP) |
 | `sim_number` | CharField(30) | Blankable | Nomor SIM A |
@@ -79,8 +79,8 @@
 | `driver_fee_per_24h`| DecimalField(10,2)| Required | Biaya tambahan jasa supir per 24 jam |
 | `main_image` | ImageField | Upload: `cars/` | Foto utama tampilan mobil |
 | `description` | TextField | Blankable | Deskripsi & fasilitas mobil |
-| `status` | CharField(15) | Choices: `ACTIVE`, `MAINTENANCE` | Status operasional kendaraan |
-| `is_active` | BooleanField | Default: True | Status aktif (soft-delete) |
+| `status` | CharField(15) | Choices: `ACTIVE`, `MAINTENANCE` | Status operasional (MAINTENANCE = tidak bisa disewa sementara, tetap di inventaris) |
+| `is_active` | BooleanField | Default: True | Soft-delete flag (False = disembunyikan permanen dari sistem) |
 
 ---
 
@@ -115,8 +115,8 @@
 | Field Name | Data Type | Attributes | Deskripsi |
 |---|---|---|---|
 | `id` | BigAutoField | Primary Key | ID Pembayaran |
-| `booking` | OneToOneField(Booking)| CASCADE, Related: `payment` | Transaksi booking terkait |
-| `order_id` | CharField(100) | Unique | Custom Order ID untuk Midtrans |
+| `booking` | OneToOneField(Booking) | CASCADE, Related: `payment` | Transaksi booking terkait. *(DB column otomatis: `booking_id`)* |
+| `order_code` | CharField(100) | Unique | Kode order unik untuk Midtrans (cth: `PAY-MBL-20260724-001`) |
 | `snap_token` | CharField(255) | Blankable | Token Snap Midtrans (untuk JS Widget) |
 | `snap_redirect_url` | URLField | `blank=True, null=True` | Redirect URL Midtrans (fallback jika JS widget gagal) |
 | `gross_amount` | DecimalField(10,2)| Required | Biaya yang ditagihkan |
