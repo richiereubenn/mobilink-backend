@@ -1,34 +1,43 @@
 """
 main/urls.py — App-level URL routing for Mobilink
-Routes akan diisi per-fase implementasi.
 """
 
 from django.urls import path
+from main.views.auth_views import HomeView, LoginView, LogoutView, RegisterView
 
 app_name = 'main'
 
 urlpatterns = [
-    # F6: Car Catalog (Public)
+    # ── Beranda (Landing Page) ────────────────────────────────────────────────
+    path('', HomeView.as_view(), name='landing'),
+
+    # ── F3: Authentication ────────────────────────────────────────────────────
+    path('auth/login/', LoginView.as_view(), name='login'),
+    path('auth/register/', RegisterView.as_view(), name='register'),
+    path('auth/logout/', LogoutView.as_view(), name='logout'),
+
+    # ── F6: Car Catalog (Public) — aktifkan saat F6 selesai ──────────────────
     # path('', views.LandingPageView.as_view(), name='landing'),
     # path('cars/', views.CarListView.as_view(), name='car_list'),
     # path('cars/<int:pk>/', views.CarDetailView.as_view(), name='car_detail'),
 
-    # F3: Authentication
-    # path('auth/login/', views.LoginView.as_view(), name='login'),
-    # path('auth/register/', views.RegisterView.as_view(), name='register'),
-    # path('auth/logout/', views.LogoutView.as_view(), name='logout'),
-
-    # F5: Profile
+    # ── F5: Profile — aktifkan saat F5 selesai ───────────────────────────────
     # path('profile/', views.CustomerProfileView.as_view(), name='profile'),
 
-    # F7: Booking & Payment
+    # ── F7: Booking & Payment — aktifkan saat F7 selesai ─────────────────────
     # path('rents/create/<int:car_id>/', views.CreateBookingView.as_view(), name='create_booking'),
     # path('rents/payment/<int:booking_id>/', views.PaymentCheckoutView.as_view(), name='payment_checkout'),
     # path('rents/history/', views.CustomerRentHistoryView.as_view(), name='rent_history'),
     # path('rents/<int:booking_id>/cancel/', views.CancelBookingView.as_view(), name='cancel_booking'),
     # path('payments/midtrans-webhook/', views.MidtransWebhookView.as_view(), name='midtrans_webhook'),
 
-    # F4 + F8: Admin Dashboard
+    # ── F4 + F8: Admin Dashboard — aktifkan saat F4 selesai ──────────────────
     # path('admin-dashboard/', views.AdminDashboardView.as_view(), name='admin_dashboard'),
     # path('admin-dashboard/cars/', views.AdminCarListView.as_view(), name='admin_car_list'),
+    # path('admin-dashboard/cars/add/', views.AdminCarCreateView.as_view(), name='admin_car_create'),
+    # path('admin-dashboard/cars/<int:pk>/edit/', views.AdminCarUpdateView.as_view(), name='admin_car_edit'),
+    # path('admin-dashboard/cars/<int:pk>/delete/', views.AdminCarDeleteView.as_view(), name='admin_car_delete'),
+    # path('admin-dashboard/rents/', views.AdminRentHistoryView.as_view(), name='admin_rent_history'),
+    # path('admin-dashboard/renters/', views.AdminRenterListView.as_view(), name='admin_renter_list'),
+    # path('admin-dashboard/rents/<int:booking_id>/cancel/', views.AdminCancelRentView.as_view(), name='admin_cancel_rent'),
 ]

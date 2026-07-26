@@ -137,13 +137,9 @@ SOCIALACCOUNT_PROVIDERS = {
     'google': {
         'SCOPE': ['profile', 'email'],
         'AUTH_PARAMS': {'access_type': 'online'},
-        'APP': {
-            'client_id': config('GOOGLE_CLIENT_ID', default=''),
-            'secret': config('GOOGLE_CLIENT_SECRET', default=''),
-            'key': '',
-        },
     }
 }
+SOCIALACCOUNT_LOGIN_ON_GET = True
 
 LOGIN_URL = '/auth/login/'
 LOGIN_REDIRECT_URL = '/'
