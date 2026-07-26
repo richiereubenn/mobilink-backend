@@ -9,6 +9,7 @@ from django.contrib.auth import login, logout
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import redirect, render
 from django.utils.decorators import method_decorator
+from django.utils.http import url_has_allowed_host_and_scheme
 from django.views import View
 
 from main.forms.auth_forms import LoginForm, RegisterForm
@@ -55,8 +56,14 @@ class LoginView(View):
             user = form.get_user()
             login(request, user)
             messages.success(request, f'Selamat datang kembali, {user.username}!')
-            # Redirect ke next URL jika ada (misal dari login_required guard)
+            # Safe redirect: tolak URL eksternal (open redirect prevention)
             next_url = request.GET.get('next', '/')
+            if not url_has_allowed_host_and_scheme(
+                url=next_url,
+                allowed_hosts={request.get_host()},
+                require_https=request.is_secure(),
+            ):
+                next_url = '/'
             return redirect(next_url)
         return render(request, self.template_name, {'form': form})
 
