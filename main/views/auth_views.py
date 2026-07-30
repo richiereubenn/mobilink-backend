@@ -51,8 +51,9 @@ class LoginView(View):
         return render(request, self.template_name, {'form': LoginForm()})
 
     def post(self, request):
-        form = LoginForm(request, data=request.POST)
+        form = LoginForm(request.POST, request=request)
         if form.is_valid():
+
             user = form.get_user()
             login(request, user)
             messages.success(request, f'Selamat datang kembali, {user.username}!')

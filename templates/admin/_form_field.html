@@ -1,0 +1,32 @@
+{% comment %}
+templates/admin/_form_field.html
+Reusable form field partial untuk halaman admin.
+Usage: {% include "admin/_form_field.html" with field=form.brand label="Merek" %}
+{% endcomment %}
+<div>
+    <label for="{{ field.id_for_label }}" class="block text-sm font-medium text-slate-300 mb-1.5">
+        {{ label }}{% if field.field.required %} <span class="text-red-400">*</span>{% endif %}
+    </label>
+    <div class="[&_input]:w-full [&_input]:bg-slate-900 [&_input]:border [&_input]:border-slate-600
+                [&_input]:text-slate-100 [&_input]:placeholder-slate-500 [&_input]:rounded-xl
+                [&_input]:px-4 [&_input]:py-2.5 [&_input]:text-sm [&_input]:outline-none
+                [&_input]:focus:border-blue-500 [&_input]:focus:ring-2 [&_input]:focus:ring-blue-500/20
+                [&_input]:transition-colors
+                [&_select]:w-full [&_select]:bg-slate-900 [&_select]:border [&_select]:border-slate-600
+                [&_select]:text-slate-100 [&_select]:rounded-xl [&_select]:px-4 [&_select]:py-2.5
+                [&_select]:text-sm [&_select]:outline-none [&_select]:focus:border-blue-500
+                [&_select]:focus:ring-2 [&_select]:focus:ring-blue-500/20 [&_select]:transition-colors
+                [&_textarea]:w-full [&_textarea]:bg-slate-900 [&_textarea]:border [&_textarea]:border-slate-600
+                [&_textarea]:text-slate-100 [&_textarea]:placeholder-slate-500 [&_textarea]:rounded-xl
+                [&_textarea]:px-4 [&_textarea]:py-2.5 [&_textarea]:text-sm [&_textarea]:outline-none
+                [&_textarea]:focus:border-blue-500 [&_textarea]:focus:ring-2 [&_textarea]:focus:ring-blue-500/20
+                [&_textarea]:transition-colors [&_textarea]:resize-none">
+        {{ field }}
+    </div>
+    {% if field.help_text %}
+        <p class="mt-1 text-xs text-slate-500">{{ field.help_text }}</p>
+    {% endif %}
+    {% if field.errors %}
+        <p class="mt-1.5 text-xs text-red-400">{{ field.errors.0 }}</p>
+    {% endif %}
+</div>

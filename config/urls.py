@@ -11,10 +11,10 @@ urlpatterns = [
     # Django admin portal
     path('admin/', admin.site.urls),
 
-    # Allauth routes (Google OAuth2 + account management)
-    # Override default /accounts/ prefix → /auth/
-    path('auth/', include('allauth.urls')),
-
-    # App routes
+    # App routes (higher priority)
     path('', include('main.urls')),
+
+    # Allauth routes (Google OAuth2)
+    path('accounts/', include('allauth.urls')),
 ] + static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
+

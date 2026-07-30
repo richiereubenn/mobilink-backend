@@ -41,24 +41,25 @@
             <form id="form-login" method="post" action="{% url 'main:login' %}{% if request.GET.next %}?next={{ request.GET.next }}{% endif %}" novalidate>
                 {% csrf_token %}
 
-                <!-- Email -->
+                <!-- Email / Username -->
                 <div class="mb-4">
                     <label for="{{ form.email.id_for_label }}" class="block text-sm font-medium text-slate-300 mb-1.5">
-                        Email
+                        Email atau Username
                     </label>
                     <input
-                        type="email"
+                        type="text"
                         id="{{ form.email.id_for_label }}"
                         name="email"
                         value="{{ form.email.value|default:'' }}"
-                        placeholder="email@example.com"
-                        autocomplete="email"
+                        placeholder="email@example.com atau username"
+                        autocomplete="username"
                         class="w-full bg-slate-900/50 border {% if form.email.errors %}border-red-500{% else %}border-slate-600 focus:border-blue-500{% endif %} rounded-xl px-4 py-3 text-white placeholder-slate-500 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/30 transition-all"
                     >
                     {% for error in form.email.errors %}
                         <p class="text-red-400 text-xs mt-1">{{ error }}</p>
                     {% endfor %}
                 </div>
+
 
                 <!-- Password -->
                 <div class="mb-6">

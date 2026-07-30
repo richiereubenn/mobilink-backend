@@ -84,14 +84,14 @@ class RegisterForm(forms.Form):
 
 
 class LoginForm(forms.Form):
-    """Form login dengan email dan password."""
+    """Form login dengan email atau username dan password."""
 
-    email = forms.EmailField(
-        label='Email',
-        widget=forms.EmailInput(attrs={
+    email = forms.CharField(
+        label='Email atau Username',
+        widget=forms.TextInput(attrs={
             'id': 'id_login_email',
-            'placeholder': 'email@example.com',
-            'autocomplete': 'email',
+            'placeholder': 'Email atau Username',
+            'autocomplete': 'username',
         }),
     )
     password = forms.CharField(
@@ -103,24 +103,43 @@ class LoginForm(forms.Form):
         }),
     )
 
-    def __init__(self, request=None, *args, **kwargs):
-        self.request = request
+    def __init__(self, *args, **kwargs):
+        self.request = kwargs.pop('request', None)
+        if args and hasattr(args[0], 'method'):
+            self.request = args[0]
+            args = args[1:]
         self._user_cache = None
         super().__init__(*args, **kwargs)
 
+
     def clean(self):
         cleaned_data = super().clean()
-        email = cleaned_data.get('email')
+        login_input = cleaned_data.get('email')
         password = cleaned_data.get('password')
 
-        if email and password:
-            self._user_cache = authenticate(
+        if login_input and password:
+            val = login_input.strip()
+            # 1. Coba authenticate sebagai Email
+            user = authenticate(
                 self.request,
-                username=email,  # USERNAME_FIELD = email
+                username=val.lower(),
                 password=password,
             )
+            # 2. Jika gagal, coba cari User berdasarkan Username
+            if user is None:
+                try:
+                    user_obj = User.objects.get(username__iexact=val)
+                    user = authenticate(
+                        self.request,
+                        username=user_obj.email,
+                        password=password,
+                    )
+                except User.DoesNotExist:
+                    user = None
+
+            self._user_cache = user
             if self._user_cache is None:
-                raise forms.ValidationError('Email atau password salah.')
+                raise forms.ValidationError('Email/Username atau password salah.')
             if not self._user_cache.is_active:
                 raise forms.ValidationError('Akun ini dinonaktifkan.')
 
@@ -128,3 +147,4 @@ class LoginForm(forms.Form):
 
     def get_user(self):
         return self._user_cache
+

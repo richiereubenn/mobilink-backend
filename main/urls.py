@@ -4,6 +4,12 @@ main/urls.py — App-level URL routing for Mobilink
 
 from django.urls import path
 from main.views.auth_views import HomeView, LoginView, LogoutView, RegisterView
+from main.views.admin_views import (
+    AdminCarListView,
+    AdminCarCreateView,
+    AdminCarUpdateView,
+    AdminCarDeleteView,
+)
 
 app_name = 'main'
 
@@ -31,12 +37,14 @@ urlpatterns = [
     # path('rents/<int:booking_id>/cancel/', views.CancelBookingView.as_view(), name='cancel_booking'),
     # path('payments/midtrans-webhook/', views.MidtransWebhookView.as_view(), name='midtrans_webhook'),
 
-    # ── F4 + F8: Admin Dashboard — aktifkan saat F4 selesai ──────────────────
+    # ── F4: Car Management (Admin) ───────────────────────────────────────────
+    path('admin-dashboard/cars/', AdminCarListView.as_view(), name='admin_car_list'),
+    path('admin-dashboard/cars/add/', AdminCarCreateView.as_view(), name='admin_car_create'),
+    path('admin-dashboard/cars/<int:pk>/edit/', AdminCarUpdateView.as_view(), name='admin_car_edit'),
+    path('admin-dashboard/cars/<int:pk>/delete/', AdminCarDeleteView.as_view(), name='admin_car_delete'),
+
+    # ── F8: Admin Dashboard — aktifkan saat F8 selesai ───────────────────────
     # path('admin-dashboard/', views.AdminDashboardView.as_view(), name='admin_dashboard'),
-    # path('admin-dashboard/cars/', views.AdminCarListView.as_view(), name='admin_car_list'),
-    # path('admin-dashboard/cars/add/', views.AdminCarCreateView.as_view(), name='admin_car_create'),
-    # path('admin-dashboard/cars/<int:pk>/edit/', views.AdminCarUpdateView.as_view(), name='admin_car_edit'),
-    # path('admin-dashboard/cars/<int:pk>/delete/', views.AdminCarDeleteView.as_view(), name='admin_car_delete'),
     # path('admin-dashboard/rents/', views.AdminRentHistoryView.as_view(), name='admin_rent_history'),
     # path('admin-dashboard/renters/', views.AdminRenterListView.as_view(), name='admin_renter_list'),
     # path('admin-dashboard/rents/<int:booking_id>/cancel/', views.AdminCancelRentView.as_view(), name='admin_cancel_rent'),
