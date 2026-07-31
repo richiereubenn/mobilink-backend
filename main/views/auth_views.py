@@ -2,6 +2,7 @@
 main/views/auth_views.py
 Views untuk autentikasi: Register, Login, Logout.
 Google OAuth2 ditangani otomatis oleh django-allauth di /auth/google/login/.
+F5: CustomerProfileView — edit profil & upload dokumen verifikasi.
 """
 
 from django.contrib import messages
@@ -13,6 +14,7 @@ from django.utils.http import url_has_allowed_host_and_scheme
 from django.views import View
 
 from main.forms.auth_forms import LoginForm, RegisterForm
+from main.forms.profile_forms import DocumentUploadForm, ProfileForm
 
 
 class RegisterView(View):
@@ -84,6 +86,65 @@ class HomeView(View):
     def get(self, request):
         return render(request, 'home.html')
 
+
+
+class CustomerProfileView(View):
+    """
+    GET  /profile/ — Tampilkan halaman profil customer (data diri + status dokumen)
+    POST /profile/ — Proses update profil ATAU upload dokumen, tergantung 'form_type' hidden field
+    """
+    template_name = 'account/profile.html'
+
+    @method_decorator(login_required)
+    def dispatch(self, request, *args, **kwargs):
+        return super().dispatch(request, *args, **kwargs)
+
+    def _get_profile(self, request):
+        """Ambil atau buat CustomerProfile untuk user yang sedang login."""
+        from main.models import CustomerProfile
+        profile, _ = CustomerProfile.objects.get_or_create(user=request.user)
+        return profile
+
+    def get(self, request):
+        profile = self._get_profile(request)
+        return render(request, self.template_name, {
+            'profile_form': ProfileForm(instance=profile),
+            'doc_form': DocumentUploadForm(instance=profile),
+            'profile': profile,
+        })
+
+    def post(self, request):
+        profile = self._get_profile(request)
+        form_type = request.POST.get('form_type')
+
+        if form_type == 'document':
+            # ── Upload dokumen KTP / SIM ──────────────────────────────────────
+            doc_form = DocumentUploadForm(request.POST, request.FILES, instance=profile)
+            if doc_form.is_valid():
+                doc_form.save()
+                messages.success(request, 'Dokumen berhasil diupload.')
+                return redirect('main:profile')
+            # Jaga profile_form tetap bound dengan data existing
+            profile_form = ProfileForm(instance=profile)
+            return render(request, self.template_name, {
+                'profile_form': profile_form,
+                'doc_form': doc_form,
+                'profile': profile,
+            })
+
+        else:
+            # ── Edit data diri (default) ──────────────────────────────────────
+            profile_form = ProfileForm(request.POST, instance=profile)
+            if profile_form.is_valid():
+                profile_form.save()
+                messages.success(request, 'Profil berhasil diperbarui.')
+                return redirect('main:profile')
+            doc_form = DocumentUploadForm(instance=profile)
+            return render(request, self.template_name, {
+                'profile_form': profile_form,
+                'doc_form': doc_form,
+                'profile': profile,
+            })
 
 
 # ── Decorators / Guards ───────────────────────────────────────────────────────

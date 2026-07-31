@@ -3,7 +3,7 @@ main/urls.py — App-level URL routing for Mobilink
 """
 
 from django.urls import path
-from main.views.auth_views import HomeView, LoginView, LogoutView, RegisterView
+from main.views.auth_views import HomeView, LoginView, LogoutView, RegisterView, CustomerProfileView
 from main.views.admin_views import (
     AdminCarListView,
     AdminCarCreateView,
@@ -27,8 +27,8 @@ urlpatterns = [
     # path('cars/', views.CarListView.as_view(), name='car_list'),
     # path('cars/<int:pk>/', views.CarDetailView.as_view(), name='car_detail'),
 
-    # ── F5: Profile — aktifkan saat F5 selesai ───────────────────────────────
-    # path('profile/', views.CustomerProfileView.as_view(), name='profile'),
+    # ── F5: Profile ───────────────────────────────────────────────────────────
+    path('profile/', CustomerProfileView.as_view(), name='profile'),
 
     # ── F7: Booking & Payment — aktifkan saat F7 selesai ─────────────────────
     # path('rents/create/<int:car_id>/', views.CreateBookingView.as_view(), name='create_booking'),

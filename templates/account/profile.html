@@ -1,0 +1,199 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Profil Saya — Mobilink{% endblock %}
+{% block meta_description %}Kelola data diri dan dokumen verifikasi untuk akun Mobilink Anda.{% endblock %}
+
+{% block content %}
+<div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
+    <!-- ── Header ──────────────────────────────────────────────────────────── -->
+    <div class="mb-8">
+        <h1 class="text-2xl font-bold text-white">Profil Saya</h1>
+        <p class="text-slate-400 text-sm mt-1">Kelola data diri dan dokumen verifikasi kamu.</p>
+    </div>
+
+    <!-- ── Status Verifikasi ──────────────────────────────────────────────── -->
+    <div class="mb-6 flex items-center gap-3 p-4 rounded-xl
+        {% if profile.is_doc_complete %}bg-emerald-900/30 border border-emerald-700/50{% else %}bg-amber-900/30 border border-amber-700/50{% endif %}">
+        {% if profile.is_doc_complete %}
+            <svg class="w-5 h-5 text-emerald-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+            </svg>
+            <p class="text-sm text-emerald-300 font-medium">Dokumen lengkap. Kamu siap untuk menyewa mobil.</p>
+        {% else %}
+            <svg class="w-5 h-5 text-amber-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+            </svg>
+            <p class="text-sm text-amber-300 font-medium">Upload KTP dan SIM A untuk mengaktifkan fitur sewa mobil.</p>
+        {% endif %}
+    </div>
+
+    <div class="space-y-6">
+
+        <!-- ── Kartu: Data Diri ─────────────────────────────────────────────── -->
+        <div class="bg-slate-800 border border-slate-700 rounded-2xl p-6">
+            <h2 class="text-base font-semibold text-white mb-4 flex items-center gap-2">
+                <svg class="w-4 h-4 text-blue-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                          d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
+                </svg>
+                Data Diri
+            </h2>
+
+            <!-- Info akun (read-only) -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-5 p-4 bg-slate-900/50 rounded-xl border border-slate-700">
+                <div>
+                    <p class="text-xs text-slate-500 mb-0.5">Email</p>
+                    <p class="text-sm text-slate-200 font-medium">{{ request.user.email }}</p>
+                </div>
+                <div>
+                    <p class="text-xs text-slate-500 mb-0.5">Username</p>
+                    <p class="text-sm text-slate-200 font-medium">{{ request.user.username }}</p>
+                </div>
+            </div>
+
+            <form id="form-profile" method="post" action="{% url 'main:profile' %}" novalidate>
+                {% csrf_token %}
+                <input type="hidden" name="form_type" value="profile">
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <!-- Full Name -->
+                    <div>
+                        <label for="{{ profile_form.full_name.id_for_label }}" class="block text-sm font-medium text-slate-300 mb-1.5">
+                            Nama Lengkap
+                        </label>
+                        {% include "admin/_form_field.html" with field=profile_form.full_name label="" %}
+                    </div>
+
+                    <!-- Phone -->
+                    <div>
+                        <label for="{{ profile_form.phone_number.id_for_label }}" class="block text-sm font-medium text-slate-300 mb-1.5">
+                            Nomor HP
+                        </label>
+                        {% include "admin/_form_field.html" with field=profile_form.phone_number label="" %}
+                    </div>
+
+                    <!-- NIK -->
+                    <div>
+                        <label for="{{ profile_form.nik.id_for_label }}" class="block text-sm font-medium text-slate-300 mb-1.5">
+                            NIK (KTP)
+                        </label>
+                        {% include "admin/_form_field.html" with field=profile_form.nik label="" %}
+                    </div>
+
+                    <!-- SIM Number -->
+                    <div>
+                        <label for="{{ profile_form.sim_number.id_for_label }}" class="block text-sm font-medium text-slate-300 mb-1.5">
+                            Nomor SIM A
+                        </label>
+                        {% include "admin/_form_field.html" with field=profile_form.sim_number label="" %}
+                    </div>
+                </div>
+
+                <!-- Address — full width -->
+                <div class="mt-4">
+                    <label for="{{ profile_form.address.id_for_label }}" class="block text-sm font-medium text-slate-300 mb-1.5">
+                        Alamat
+                    </label>
+                    {% include "admin/_form_field.html" with field=profile_form.address label="" %}
+                </div>
+
+                <!-- Non-field errors -->
+                {% if profile_form.non_field_errors %}
+                <div class="mt-4 p-3 rounded-xl bg-red-900/40 border border-red-700 text-red-300 text-sm">
+                    {% for error in profile_form.non_field_errors %}
+                        <p>{{ error }}</p>
+                    {% endfor %}
+                </div>
+                {% endif %}
+
+                <div class="flex justify-end mt-5">
+                    <button id="btn-save-profile" type="submit"
+                            class="bg-blue-600 hover:bg-blue-500 text-white font-semibold px-6 py-2.5 rounded-xl transition-colors text-sm">
+                        Simpan Perubahan
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <!-- ── Kartu: Dokumen Verifikasi ───────────────────────────────────── -->
+        <div class="bg-slate-800 border border-slate-700 rounded-2xl p-6">
+            <h2 class="text-base font-semibold text-white mb-1 flex items-center gap-2">
+                <svg class="w-4 h-4 text-blue-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                          d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                </svg>
+                Dokumen Verifikasi
+            </h2>
+            <p class="text-xs text-slate-500 mb-5">Dibutuhkan untuk proses serah terima kunci. Format JPG/PNG, maks. 5MB.</p>
+
+            <!-- Preview dokumen yang sudah ada -->
+            {% if profile.ktp_image or profile.sim_image %}
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-5">
+                {% if profile.ktp_image %}
+                <div>
+                    <p class="text-xs text-slate-500 mb-1.5 font-medium">Foto KTP Saat Ini</p>
+                    <img src="{{ profile.ktp_image.url }}" alt="Foto KTP"
+                         class="w-full h-32 object-cover rounded-xl border border-slate-600">
+                </div>
+                {% endif %}
+                {% if profile.sim_image %}
+                <div>
+                    <p class="text-xs text-slate-500 mb-1.5 font-medium">Foto SIM A Saat Ini</p>
+                    <img src="{{ profile.sim_image.url }}" alt="Foto SIM A"
+                         class="w-full h-32 object-cover rounded-xl border border-slate-600">
+                </div>
+                {% endif %}
+            </div>
+            {% endif %}
+
+            <form id="form-documents" method="post" action="{% url 'main:profile' %}" enctype="multipart/form-data" novalidate>
+                {% csrf_token %}
+                <input type="hidden" name="form_type" value="document">
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <!-- KTP -->
+                    <div>
+                        <label for="{{ doc_form.ktp_image.id_for_label }}" class="block text-sm font-medium text-slate-300 mb-1.5">
+                            {% if profile.ktp_image %}Ganti Foto KTP{% else %}Upload Foto KTP{% endif %}
+                        </label>
+                        {{ doc_form.ktp_image }}
+                        {% if doc_form.ktp_image.errors %}
+                            <p class="mt-1.5 text-xs text-red-400">{{ doc_form.ktp_image.errors.0 }}</p>
+                        {% endif %}
+                    </div>
+
+                    <!-- SIM A -->
+                    <div>
+                        <label for="{{ doc_form.sim_image.id_for_label }}" class="block text-sm font-medium text-slate-300 mb-1.5">
+                            {% if profile.sim_image %}Ganti Foto SIM A{% else %}Upload Foto SIM A{% endif %}
+                        </label>
+                        {{ doc_form.sim_image }}
+                        {% if doc_form.sim_image.errors %}
+                            <p class="mt-1.5 text-xs text-red-400">{{ doc_form.sim_image.errors.0 }}</p>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Non-field errors -->
+                {% if doc_form.non_field_errors %}
+                <div class="mt-4 p-3 rounded-xl bg-red-900/40 border border-red-700 text-red-300 text-sm">
+                    {% for error in doc_form.non_field_errors %}
+                        <p>{{ error }}</p>
+                    {% endfor %}
+                </div>
+                {% endif %}
+
+                <div class="flex justify-end mt-5">
+                    <button id="btn-upload-docs" type="submit"
+                            class="bg-blue-600 hover:bg-blue-500 text-white font-semibold px-6 py-2.5 rounded-xl transition-colors text-sm">
+                        {% if profile.is_doc_complete %}Perbarui Dokumen{% else %}Upload Dokumen{% endif %}
+                    </button>
+                </div>
+            </form>
+        </div>
+
+    </div>
+</div>
+{% endblock %}
