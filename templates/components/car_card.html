@@ -1,0 +1,88 @@
+{% comment %}
+templates/components/car_card.html
+Reusable car card partial untuk katalog dan landing page.
+Usage: {% include "components/car_card.html" with car=car %}
+{% endcomment %}
+<div class="bg-slate-800 border border-slate-700 rounded-2xl overflow-hidden group hover:border-slate-600 transition-all hover:shadow-xl hover:shadow-blue-900/10">
+    <!-- Foto -->
+    <a href="{% url 'main:car_detail' car.pk %}" class="block relative">
+        {% if car.main_image %}
+            <img src="{{ car.main_image.url }}" alt="{{ car.brand }} {{ car.name }}"
+                 class="w-full h-48 object-cover group-hover:scale-105 transition-transform duration-300">
+        {% else %}
+            <div class="w-full h-48 bg-slate-700 flex items-center justify-center">
+                <svg class="w-16 h-16 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1"
+                          d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1-4l-3 3m0 0l-3-3m3 3V4"/>
+                </svg>
+            </div>
+        {% endif %}
+
+        <!-- Status Badge -->
+        {% if car.status == 'MAINTENANCE' %}
+            <span class="absolute top-3 right-3 inline-flex items-center gap-1 px-2.5 py-1 bg-amber-900/80 backdrop-blur-sm border border-amber-700 text-amber-300 text-xs font-medium rounded-full">
+                <span class="w-1.5 h-1.5 bg-amber-400 rounded-full"></span>
+                Maintenance
+            </span>
+        {% else %}
+            <span class="absolute top-3 right-3 inline-flex items-center gap-1 px-2.5 py-1 bg-emerald-900/80 backdrop-blur-sm border border-emerald-700 text-emerald-300 text-xs font-medium rounded-full">
+                <span class="w-1.5 h-1.5 bg-emerald-400 rounded-full"></span>
+                Tersedia
+            </span>
+        {% endif %}
+    </a>
+
+    <!-- Info -->
+    <div class="p-5">
+        <!-- Nama & Tahun -->
+        <a href="{% url 'main:car_detail' car.pk %}" class="block">
+            <h3 class="text-lg font-semibold text-white group-hover:text-blue-400 transition-colors">
+                {{ car.brand }} {{ car.name }}
+            </h3>
+            <p class="text-slate-400 text-sm mt-0.5">{{ car.year }}</p>
+        </a>
+
+        <!-- Spesifikasi Badges -->
+        <div class="flex flex-wrap gap-2 mt-3">
+            <span class="inline-flex items-center gap-1 px-2 py-1 bg-slate-700/60 text-slate-300 text-xs rounded-lg">
+                <svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                          d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.066 2.573c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.573 1.066c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.066-2.573c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                </svg>
+                {{ car.get_transmission_display }}
+            </span>
+            <span class="inline-flex items-center gap-1 px-2 py-1 bg-slate-700/60 text-slate-300 text-xs rounded-lg">
+                <svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+                </svg>
+                {{ car.get_fuel_type_display }}
+            </span>
+            <span class="inline-flex items-center gap-1 px-2 py-1 bg-slate-700/60 text-slate-300 text-xs rounded-lg">
+                <svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                          d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/>
+                </svg>
+                {{ car.capacity }} kursi
+            </span>
+        </div>
+
+        <!-- Divider + Harga -->
+        <div class="border-t border-slate-700 mt-4 pt-4 flex items-end justify-between">
+            <div>
+                <p class="text-xs text-slate-500 font-medium uppercase tracking-wider">Mulai dari</p>
+                <p class="text-xl font-bold text-white mt-0.5">
+                    Rp{{ car.price_per_24h|floatformat:0 }}
+                    <span class="text-xs font-normal text-slate-400">/ 24 jam</span>
+                </p>
+            </div>
+            <a href="{% url 'main:car_detail' car.pk %}"
+               class="inline-flex items-center gap-1 bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold px-4 py-2 rounded-xl transition-colors">
+                Detail
+                <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+                </svg>
+            </a>
+        </div>
+    </div>
+</div>

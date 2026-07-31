@@ -81,10 +81,14 @@ class LogoutView(View):
 
 
 class HomeView(View):
-    """GET / — Beranda sementara untuk testing sesi login/register."""
+    """GET / — Beranda: Hero section + featured cars."""
 
     def get(self, request):
-        return render(request, 'home.html')
+        from main.models import Car
+        featured_cars = Car.objects.filter(
+            is_active=True, status=Car.Status.ACTIVE
+        ).order_by('-created_at')[:4]
+        return render(request, 'home.html', {'featured_cars': featured_cars})
 
 
 

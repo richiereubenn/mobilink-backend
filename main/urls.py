@@ -10,6 +10,7 @@ from main.views.admin_views import (
     AdminCarUpdateView,
     AdminCarDeleteView,
 )
+from main.views.car_views import CarListView, CarDetailView
 
 app_name = 'main'
 
@@ -22,10 +23,9 @@ urlpatterns = [
     path('auth/register/', RegisterView.as_view(), name='register'),
     path('auth/logout/', LogoutView.as_view(), name='logout'),
 
-    # ── F6: Car Catalog (Public) — aktifkan saat F6 selesai ──────────────────
-    # path('', views.LandingPageView.as_view(), name='landing'),
-    # path('cars/', views.CarListView.as_view(), name='car_list'),
-    # path('cars/<int:pk>/', views.CarDetailView.as_view(), name='car_detail'),
+    # ── F6: Car Catalog (Public) ──────────────────────────────────────────────
+    path('cars/', CarListView.as_view(), name='car_list'),
+    path('cars/<int:pk>/', CarDetailView.as_view(), name='car_detail'),
 
     # ── F5: Profile ───────────────────────────────────────────────────────────
     path('profile/', CustomerProfileView.as_view(), name='profile'),

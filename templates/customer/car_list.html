@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+
+{% block title %}Katalog Armada — Mobilink{% endblock %}
+{% block meta_description %}Temukan mobil sewa terbaik di Mobilink. Filter berdasarkan transmisi, bahan bakar, dan kapasitas penumpang.{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
+    <!-- ── Header ──────────────────────────────────────────────────────────── -->
+    <div class="mb-8">
+        <nav class="flex items-center gap-2 text-sm text-slate-400 mb-4">
+            <a href="{% url 'main:landing' %}" class="hover:text-white transition-colors">Beranda</a>
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+            </svg>
+            <span class="text-white font-medium">Katalog Armada</span>
+        </nav>
+        <h1 class="text-2xl sm:text-3xl font-bold text-white">Katalog Armada</h1>
+        <p class="text-slate-400 text-sm mt-1">
+            Menampilkan <span class="text-white font-semibold">{{ total_count }}</span> kendaraan tersedia untuk disewa.
+        </p>
+    </div>
+
+    <!-- ── Filter Bar ──────────────────────────────────────────────────────── -->
+    <div class="bg-slate-800 border border-slate-700 rounded-2xl p-5 mb-8">
+        <form method="get" action="{% url 'main:car_list' %}" class="space-y-4">
+            <!-- Search -->
+            <div>
+                <label for="filter_q" class="block text-xs font-medium text-slate-400 mb-1.5 uppercase tracking-wider">Cari Mobil</label>
+                <input type="text" id="filter_q" name="q" value="{{ current_q }}"
+                       placeholder="Cari berdasarkan merek atau nama..."
+                       class="w-full bg-slate-900 border border-slate-600 text-slate-100 placeholder-slate-500 rounded-xl px-4 py-2.5 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-colors">
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+                <!-- Transmisi -->
+                <div>
+                    <label for="filter_transmission" class="block text-xs font-medium text-slate-400 mb-1.5 uppercase tracking-wider">Transmisi</label>
+                    <select id="filter_transmission" name="transmission"
+                            class="w-full bg-slate-900 border border-slate-600 text-slate-100 rounded-xl px-4 py-2.5 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-colors">
+                        <option value="">Semua</option>
+                        {% for value, label in transmission_choices %}
+                            <option value="{{ value }}" {% if current_transmission == value %}selected{% endif %}>{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <!-- Bahan Bakar -->
+                <div>
+                    <label for="filter_fuel_type" class="block text-xs font-medium text-slate-400 mb-1.5 uppercase tracking-wider">Bahan Bakar</label>
+                    <select id="filter_fuel_type" name="fuel_type"
+                            class="w-full bg-slate-900 border border-slate-600 text-slate-100 rounded-xl px-4 py-2.5 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-colors">
+                        <option value="">Semua</option>
+                        {% for value, label in fuel_type_choices %}
+                            <option value="{{ value }}" {% if current_fuel_type == value %}selected{% endif %}>{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <!-- Kapasitas Min -->
+                <div>
+                    <label for="filter_capacity_min" class="block text-xs font-medium text-slate-400 mb-1.5 uppercase tracking-wider">Min. Kapasitas</label>
+                    <select id="filter_capacity_min" name="capacity_min"
+                            class="w-full bg-slate-900 border border-slate-600 text-slate-100 rounded-xl px-4 py-2.5 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-colors">
+                        <option value="">Semua</option>
+                        <option value="4" {% if current_capacity_min == '4' %}selected{% endif %}>4+ kursi</option>
+                        <option value="5" {% if current_capacity_min == '5' %}selected{% endif %}>5+ kursi</option>
+                        <option value="7" {% if current_capacity_min == '7' %}selected{% endif %}>7+ kursi</option>
+                    </select>
+                </div>
+
+                <!-- Sort -->
+                <div>
+                    <label for="filter_sort" class="block text-xs font-medium text-slate-400 mb-1.5 uppercase tracking-wider">Urutkan</label>
+                    <select id="filter_sort" name="sort"
+                            class="w-full bg-slate-900 border border-slate-600 text-slate-100 rounded-xl px-4 py-2.5 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-colors">
+                        <option value="" {% if not current_sort %}selected{% endif %}>Default (A-Z)</option>
+                        <option value="price_asc" {% if current_sort == 'price_asc' %}selected{% endif %}>Harga Terendah</option>
+                        <option value="price_desc" {% if current_sort == 'price_desc' %}selected{% endif %}>Harga Tertinggi</option>
+                        <option value="newest" {% if current_sort == 'newest' %}selected{% endif %}>Terbaru</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Actions -->
+            <div class="flex items-center gap-3 pt-1">
+                <button type="submit"
+                        class="bg-blue-600 hover:bg-blue-500 text-white font-semibold px-5 py-2.5 rounded-xl transition-colors text-sm">
+                    Terapkan Filter
+                </button>
+                <a href="{% url 'main:car_list' %}"
+                   class="text-slate-400 hover:text-white text-sm font-medium transition-colors">
+                    Reset Filter
+                </a>
+            </div>
+        </form>
+    </div>
+
+    <!-- ── Car Grid ────────────────────────────────────────────────────────── -->
+    {% if cars %}
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            {% for car in cars %}
+                {% include "components/car_card.html" with car=car %}
+            {% endfor %}
+        </div>
+    {% else %}
+        <!-- Empty State -->
+        <div class="text-center py-20">
+            <svg class="w-16 h-16 mx-auto mb-4 text-slate-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1"
+                      d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+            </svg>
+            <h3 class="text-lg font-semibold text-slate-300">Tidak ada mobil ditemukan</h3>
+            <p class="text-slate-500 text-sm mt-1">Coba ubah filter atau kata kunci pencarian Anda.</p>
+            <a href="{% url 'main:car_list' %}"
+               class="inline-block mt-4 bg-slate-800 hover:bg-slate-700 text-white font-medium px-5 py-2.5 rounded-xl border border-slate-700 transition-colors text-sm">
+                Reset Filter
+            </a>
+        </div>
+    {% endif %}
+
+</div>
+{% endblock %}

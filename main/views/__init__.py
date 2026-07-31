@@ -8,6 +8,7 @@ from .admin_views import (
     AdminCarUpdateView,
     AdminCarDeleteView,
 )
+from .car_views import CarListView, CarDetailView
 
 __all__ = [
     'RegisterView',
@@ -20,4 +21,6 @@ __all__ = [
     'AdminCarCreateView',
     'AdminCarUpdateView',
     'AdminCarDeleteView',
+    'CarListView',
+    'CarDetailView',
 ]
