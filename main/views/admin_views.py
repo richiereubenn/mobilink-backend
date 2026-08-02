@@ -4,6 +4,8 @@ Views untuk Admin: Car Management (F4) — List, Create, Update, Soft-Delete.
 Semua view dilindungi AdminRequiredMixin.
 """
 
+import logging
+
 from django.contrib import messages
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views import View
@@ -11,6 +13,8 @@ from django.views import View
 from main.forms.car_forms import CarForm
 from main.models import Car
 from main.views.auth_views import AdminRequiredMixin
+
+logger = logging.getLogger(__name__)
 
 
 class AdminCarListView(AdminRequiredMixin, View):
@@ -44,8 +48,16 @@ class AdminCarCreateView(AdminRequiredMixin, View):
         form = CarForm(request.POST, request.FILES)
         if form.is_valid():
             car = form.save()
+            logger.info(
+                "Mobil baru ditambahkan — car_id=%s brand=%s name=%s oleh admin_id=%s",
+                car.pk, car.brand, car.name, request.user.id,
+            )
             messages.success(request, f'Mobil {car} berhasil ditambahkan.')
             return redirect('main:admin_car_list')
+        logger.warning(
+            "Gagal tambah mobil — admin_id=%s errors=%s",
+            request.user.id, form.errors.as_json(),
+        )
         return render(request, self.template_name, {
             'form': form,
             'action': 'Tambah',
@@ -75,8 +87,16 @@ class AdminCarUpdateView(AdminRequiredMixin, View):
         form = CarForm(request.POST, request.FILES, instance=car)
         if form.is_valid():
             car = form.save()
+            logger.info(
+                "Mobil diperbarui — car_id=%s brand=%s name=%s oleh admin_id=%s",
+                car.pk, car.brand, car.name, request.user.id,
+            )
             messages.success(request, f'Mobil {car} berhasil diperbarui.')
             return redirect('main:admin_car_list')
+        logger.warning(
+            "Gagal update mobil — car_id=%s admin_id=%s errors=%s",
+            pk, request.user.id, form.errors.as_json(),
+        )
         return render(request, self.template_name, {
             'form': form,
             'car': car,
@@ -95,5 +115,9 @@ class AdminCarDeleteView(AdminRequiredMixin, View):
         car = get_object_or_404(Car, pk=pk)
         car.is_active = False
         car.save(update_fields=['is_active', 'updated_at'])
+        logger.info(
+            "Mobil di-nonaktifkan (soft-delete) — car_id=%s brand=%s name=%s oleh admin_id=%s",
+            car.pk, car.brand, car.name, request.user.id,
+        )
         messages.warning(request, f'Mobil {car} telah dinonaktifkan (soft-delete).')
         return redirect('main:admin_car_list')

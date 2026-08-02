@@ -37,6 +37,8 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
+    # Logging: inject Trace ID unik ke setiap request (harus di posisi awal)
+    'main.logging.middleware.TraceIDMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
@@ -151,3 +153,83 @@ LOGOUT_REDIRECT_URL = '/auth/login/'
 MIDTRANS_SERVER_KEY = config('MIDTRANS_SERVER_KEY', default='')
 MIDTRANS_CLIENT_KEY = config('MIDTRANS_CLIENT_KEY', default='')
 MIDTRANS_IS_PRODUCTION = config('MIDTRANS_IS_PRODUCTION', default=False, cast=bool)
+
+
+# ─── Logging ─────────────────────────────────────────────────────────────────
+# Format berbeda per environment:
+#   - Development (DEBUG=True)  → verbose human-readable ke console
+#   - Production  (DEBUG=False) → JSON satu baris ke stdout (stdout di-collect
+#     oleh Docker / cloud logging agent)
+
+_LOG_LEVEL = 'DEBUG' if DEBUG else 'INFO'
+
+LOGGING = {
+    'version': 1,
+    'disable_existing_loggers': False,   # jaga logger bawaan Django tetap aktif
+
+    # ── Formatters ───────────────────────────────────────────────────────────
+    'formatters': {
+        # Human-readable — untuk development / local debugging
+        'verbose': {
+            'format': (
+                '[{asctime}] [{levelname:<8}] '
+                '[{trace_id}] '
+                '[user:{user_id}/{user_role}] '
+                '[{name}:{lineno}] '
+                '{message}'
+            ),
+            'style': '{',
+            'datefmt': '%Y-%m-%d %H:%M:%S',
+        },
+        # JSON satu baris — untuk production (Docker, CloudWatch, Datadog)
+        'json': {
+            '()': 'main.logging.formatters.MobilinkJsonFormatter',
+        },
+    },
+
+    # ── Filters ──────────────────────────────────────────────────────────────
+    'filters': {
+        # Selipkan trace_id + pastikan semua field ada agar format string tidak error
+        'request_filter': {
+            '()': 'main.logging.filters.RequestFilter',
+        },
+    },
+
+    # ── Handlers ─────────────────────────────────────────────────────────────
+    'handlers': {
+        'console': {
+            'class': 'logging.StreamHandler',
+            # Dev → verbose, Production → JSON
+            'formatter': 'verbose' if DEBUG else 'json',
+            'filters': ['request_filter'],
+        },
+    },
+
+    # ── Loggers ──────────────────────────────────────────────────────────────
+    'loggers': {
+        # Root logger — menangkap semua log dari aplikasi Mobilink
+        '': {
+            'handlers': ['console'],
+            'level': _LOG_LEVEL,
+            'propagate': True,
+        },
+        # Logger Django request — tangkap 4xx & 5xx HTTP errors
+        'django.request': {
+            'handlers': ['console'],
+            'level': 'WARNING',
+            'propagate': False,
+        },
+        # Logger DB query — aktifkan DEBUG hanya saat perlu analisa slow query
+        'django.db.backends': {
+            'handlers': ['console'],
+            'level': 'WARNING',   # ganti ke 'DEBUG' untuk inspect semua SQL
+            'propagate': False,
+        },
+        # Logger allauth — tangkap event login Google OAuth
+        'allauth': {
+            'handlers': ['console'],
+            'level': 'INFO',
+            'propagate': False,
+        },
+    },
+}

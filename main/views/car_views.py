@@ -4,10 +4,14 @@ Views untuk Public: Car Catalog & Detail (F6).
 Halaman publik — tidak memerlukan login.
 """
 
+import logging
+
 from django.shortcuts import get_object_or_404, render
 from django.views import View
 
 from main.models import Car
+
+logger = logging.getLogger(__name__)
 
 
 class CarListView(View):
@@ -59,9 +63,15 @@ class CarListView(View):
         else:
             cars = cars.order_by('brand', 'name')
 
+        total = cars.count()
+        logger.debug(
+            "Katalog mobil diakses — total=%s q=%r transmission=%r fuel=%r sort=%r user_id=%s",
+            total, q, transmission, fuel_type, sort,
+            request.user.id if request.user.is_authenticated else 'anonymous',
+        )
         return render(request, self.template_name, {
             'cars': cars,
-            'total_count': cars.count(),
+            'total_count': total,
             # Preserve filter state in template
             'current_q': q,
             'current_transmission': transmission,
@@ -84,6 +94,11 @@ class CarDetailView(View):
 
     def get(self, request, pk):
         car = get_object_or_404(Car, pk=pk, is_active=True)
+        logger.debug(
+            "Detail mobil diakses — car_id=%s brand=%s name=%s user_id=%s",
+            car.pk, car.brand, car.name,
+            request.user.id if request.user.is_authenticated else 'anonymous',
+        )
         return render(request, self.template_name, {'car': car})
 
 

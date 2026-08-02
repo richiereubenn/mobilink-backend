@@ -5,6 +5,8 @@ Google OAuth2 ditangani otomatis oleh django-allauth di /auth/google/login/.
 F5: CustomerProfileView — edit profil & upload dokumen verifikasi.
 """
 
+import logging
+
 from django.contrib import messages
 from django.contrib.auth import login, logout
 from django.contrib.auth.decorators import login_required
@@ -15,6 +17,8 @@ from django.views import View
 
 from main.forms.auth_forms import LoginForm, RegisterForm
 from main.forms.profile_forms import DocumentUploadForm, ProfileForm
+
+logger = logging.getLogger(__name__)
 
 
 class RegisterView(View):
@@ -35,8 +39,16 @@ class RegisterView(View):
         if form.is_valid():
             user = form.save()
             login(request, user, backend='django.contrib.auth.backends.ModelBackend')
+            logger.info(
+                "Registrasi berhasil — user_id=%s username=%s",
+                user.id, user.username,
+            )
             messages.success(request, f'Selamat datang, {user.username}! Akun berhasil dibuat.')
             return redirect('/')
+        logger.warning(
+            "Registrasi gagal — email=%s errors=%s",
+            request.POST.get('email', '-'), form.errors.as_json(),
+        )
         return render(request, self.template_name, {'form': form})
 
 
@@ -58,6 +70,10 @@ class LoginView(View):
 
             user = form.get_user()
             login(request, user)
+            logger.info(
+                "Login berhasil — user_id=%s username=%s ip=%s",
+                user.id, user.username, request.META.get('REMOTE_ADDR', '-'),
+            )
             messages.success(request, f'Selamat datang kembali, {user.username}!')
             # Safe redirect: tolak URL eksternal (open redirect prevention)
             next_url = request.GET.get('next', '/')
@@ -68,6 +84,10 @@ class LoginView(View):
             ):
                 next_url = '/'
             return redirect(next_url)
+        logger.warning(
+            "Login gagal — email=%s ip=%s",
+            request.POST.get('login', '-'), request.META.get('REMOTE_ADDR', '-'),
+        )
         return render(request, self.template_name, {'form': form})
 
 
@@ -75,7 +95,10 @@ class LogoutView(View):
     """POST /auth/logout/ — Logout user dan redirect ke halaman login."""
 
     def post(self, request):
+        user_id = request.user.id
+        username = request.user.username
         logout(request)
+        logger.info("Logout berhasil — user_id=%s username=%s", user_id, username)
         messages.info(request, 'Kamu telah berhasil keluar.')
         return redirect('/auth/login/')
 
@@ -126,8 +149,16 @@ class CustomerProfileView(View):
             doc_form = DocumentUploadForm(request.POST, request.FILES, instance=profile)
             if doc_form.is_valid():
                 doc_form.save()
+                logger.info(
+                    "Upload dokumen berhasil — user_id=%s",
+                    request.user.id,
+                )
                 messages.success(request, 'Dokumen berhasil diupload.')
                 return redirect('main:profile')
+            logger.warning(
+                "Upload dokumen gagal — user_id=%s errors=%s",
+                request.user.id, doc_form.errors.as_json(),
+            )
             # Jaga profile_form tetap bound dengan data existing
             profile_form = ProfileForm(instance=profile)
             return render(request, self.template_name, {
@@ -141,8 +172,16 @@ class CustomerProfileView(View):
             profile_form = ProfileForm(request.POST, instance=profile)
             if profile_form.is_valid():
                 profile_form.save()
+                logger.info(
+                    "Profil diperbarui — user_id=%s",
+                    request.user.id,
+                )
                 messages.success(request, 'Profil berhasil diperbarui.')
                 return redirect('main:profile')
+            logger.warning(
+                "Update profil gagal — user_id=%s errors=%s",
+                request.user.id, profile_form.errors.as_json(),
+            )
             doc_form = DocumentUploadForm(instance=profile)
             return render(request, self.template_name, {
                 'profile_form': profile_form,
